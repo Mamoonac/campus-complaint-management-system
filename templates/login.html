@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sign in - Campus Complaint System{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="auth-card">
+    <span class="brand-mark big">CC</span>
+    <h1>Welcome back</h1>
+    <p class="muted">Sign in as a student or administrator to continue.</p>
+    <form method="post" class="form">
+      <label>Email address<input type="email" name="email" required placeholder="student@campus.edu" autocomplete="username"></label>
+      <label>Password<input type="password" name="password" required placeholder="Your password" autocomplete="current-password"></label>
+      <button class="btn btn-primary btn-lg btn-block" type="submit">Sign in</button>
+    </form>
+    <div class="demo-box">
+      <h4>Demo accounts</h4>
+      <button type="button" class="demo" data-email="student@campus.edu" data-password="student123">Student demo</button>
+      <button type="button" class="demo" data-email="admin@campus.edu" data-password="admin123">Administrator demo</button>
+      <p class="muted small">Click a demo account to fill the form.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import filters, complaint_rows %}
+{% block title %}Administrator Dashboard{% endblock %}
+{% block content %}
+<section class="page-head"><div><span class="eyebrow">Administrator Dashboard</span>
+<h1>Complaint management</h1><p class="muted">Review, update status and add remarks for students.</p></div>
+<a class="btn btn-primary" href="{{ url_for('summary') }}">View summary</a></section>
+
+<div class="grid grid-4 kpis">
+  <div class="card kpi"><span>Total complaints</span><strong>{{ stats.total }}</strong></div>
+  <div class="card kpi amber"><span>Pending</span><strong>{{ stats.by_status['Pending'] }}</strong></div>
+  <div class="card kpi blue"><span>In Progress</span><strong>{{ stats.by_status['In Progress'] }}</strong></div>
+  <div class="card kpi green"><span>Resolved ({{ stats.resolved_rate }}%)</span><strong>{{ stats.by_status['Resolved'] }}</strong></div>
+</div>
+
+<section class="card">
+  <h2>All complaints</h2>
+  {{ filters(search, status, category, categories, statuses, url_for('admin')) }}
+  {{ complaint_rows(complaints, admin=true, statuses=statuses) }}
+</section>
+{% endblock %}

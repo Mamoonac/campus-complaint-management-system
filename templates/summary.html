@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}Summary Reports{% endblock %}
+{% block content %}
+<section class="page-head"><div><span class="eyebrow">Summary Reports</span>
+<h1>Campus complaint summary</h1><p class="muted">Live counts from PostgreSQL.</p></div>
+<div class="actions"><a class="btn btn-ghost" href="{{ url_for('export', fmt='txt') }}">Download text</a>
+<a class="btn btn-primary" href="{{ url_for('export', fmt='html') }}">Download HTML</a></div></section>
+
+<div class="grid grid-4 kpis">
+  <div class="card kpi"><span>Total</span><strong>{{ stats.total }}</strong></div>
+  <div class="card kpi green"><span>Resolved</span><strong>{{ stats.by_status['Resolved'] }}</strong></div>
+  <div class="card kpi amber"><span>Pending</span><strong>{{ stats.by_status['Pending'] }}</strong></div>
+  <div class="card kpi blue"><span>Resolution rate</span><strong>{{ stats.resolved_rate }}%</strong></div>
+</div>
+
+<div class="grid grid-3">
+  <section class="card"><h2>By status</h2>
+    {% for k,v in stats.by_status.items() %}
+    <div class="bar-row"><span>{{ badge(k) }}</span><div class="bar"><i style="width:{{ (v*100/stats.total) if stats.total else 0 }}%"></i></div><b>{{ v }}</b></div>{% endfor %}
+  </section>
+  <section class="card"><h2>By category</h2>
+    {% set maxv = stats.by_category.values()|max if stats.by_category else 1 %}
+    {% for k,v in stats.by_category.items() %}
+    <div class="bar-row"><span class="bar-label">{{ k }}</span><div class="bar teal"><i style="width:{{ (v*100/maxv) if maxv else 0 }}%"></i></div><b>{{ v }}</b></div>{% endfor %}
+  </section>
+  <section class="card"><h2>By priority</h2>
+    {% set maxp = stats.by_priority.values()|max if stats.by_priority else 1 %}
+    {% for k,v in stats.by_priority.items() %}
+    <div class="bar-row"><span>{{ badge(k) }}</span><div class="bar violet"><i style="width:{{ (v*100/maxp) if maxp else 0 }}%"></i></div><b>{{ v }}</b></div>{% endfor %}
+  </section>
+</div>
+
+<section class="card"><h2>Recent complaints</h2>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Title</th><th>Student</th><th>Category</th><th>Priority</th><th>Status</th></tr></thead>
+<tbody>{% for c in recent %}<tr><td class="id">#{{ c.id }}</td><td><strong>{{ c.title }}</strong><span class="sub">{{ c.location }}</span></td>
+<td>{{ c.student_name }}</td><td>{{ c.category }}</td><td>{{ badge(c.priority) }}</td><td>{{ badge(c.status) }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}

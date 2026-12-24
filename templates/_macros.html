@@ -1,0 +1,40 @@
+{% macro badge(text) %}<span class="badge badge-{{ text|lower|replace(' ','-') }}">{{ text }}</span>{% endmacro %}
+
+{% macro filters(search, status, category, categories, statuses, action) %}
+<form class="filters" method="get" action="{{ action }}">
+  <input type="search" name="search" value="{{ search }}" placeholder="Search title, location or description">
+  <select name="status"><option>All</option>{% for s in statuses %}<option {% if status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <select name="category"><option>All</option>{% for c in categories %}<option {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+  <button class="btn btn-primary" type="submit">Filter</button>
+  <a class="btn btn-ghost" href="{{ action }}">Reset</a>
+</form>
+{% endmacro %}
+
+{% macro complaint_rows(complaints, admin=false, statuses=[]) %}
+{% if complaints %}
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Complaint</th>{% if admin %}<th>Student</th>{% endif %}<th>Category</th><th>Priority</th><th>Status</th><th>Admin remarks</th>{% if admin %}<th>Update</th>{% endif %}</tr></thead>
+<tbody>
+{% for c in complaints %}
+<tr>
+  <td class="id">#{{ c.id }}</td>
+  <td><strong>{{ c.title }}</strong><span class="sub">{{ c.location }}</span><span class="sub">{{ c.description }}</span></td>
+  {% if admin %}<td>{{ c.student_name }}</td>{% endif %}
+  <td>{{ c.category }}</td>
+  <td>{{ badge(c.priority) }}</td>
+  <td>{{ badge(c.status) }}</td>
+  <td class="muted">{{ c.admin_remarks or '-' }}</td>
+  {% if admin %}
+  <td><form class="update-form" method="post" action="{{ url_for('admin_update', complaint_id=c.id) }}">
+    <select name="status">{% for s in statuses %}<option {% if c.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+    <input name="remarks" value="{{ c.admin_remarks or '' }}" placeholder="Remarks">
+    <button class="btn btn-primary btn-sm" type="submit">Save</button>
+  </form></td>
+  {% endif %}
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}
+<div class="empty"><h3>No complaints found</h3><p class="muted">Try a different search or filter.</p></div>
+{% endif %}
+{% endmacro %}

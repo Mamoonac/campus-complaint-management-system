@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Campus Complaint System - Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <span class="eyebrow">COMSATS Sahiwal &middot; Student Services</span>
+    <h1>Report a campus problem.<br><span class="grad">Track it to resolution.</span></h1>
+    <p>Classroom, laboratory, furniture, electricity or internet issues, submitted in
+       under a minute and tracked transparently until the maintenance team resolves them.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('login') }}">Submit a complaint</a>
+      <a class="btn btn-ghost btn-lg" href="#how">How it works</a>
+    </div>
+    {% if stats %}
+    <div class="hero-stats">
+      <div><strong>{{ stats.total }}</strong><span>complaints recorded</span></div>
+      <div><strong>{{ stats.by_status['Resolved'] }}</strong><span>resolved</span></div>
+      <div><strong>{{ stats.resolved_rate }}%</strong><span>resolution rate</span></div>
+      <div><strong>{{ stats.by_status['In Progress'] }}</strong><span>in progress</span></div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="hero-card">
+    <h3>Live complaint status</h3>
+    {% if stats %}
+      {% for s in statuses %}
+      <div class="bar-row"><span class="badge badge-{{ s|lower|replace(' ','-') }}">{{ s }}</span>
+        <div class="bar"><i style="width:{{ (stats.by_status[s]*100/stats.total) if stats.total else 0 }}%"></i></div>
+        <b>{{ stats.by_status[s] }}</b></div>
+      {% endfor %}
+    {% else %}<p class="muted">Database statistics will appear here once PostgreSQL is connected.</p>{% endif %}
+    <div class="hero-card-foot">Categories: Classroom &middot; Laboratory &middot; Furniture &middot; Electricity &middot; Internet &middot; Other</div>
+  </div>
+</section>
+
+<section id="how" class="section">
+  <h2>How it works</h2>
+  <div class="grid grid-3">
+    <article class="card step"><span class="step-no">1</span><h3>Student submits</h3>
+      <p>Sign in, choose a category, add the location and a short description, and set the priority.</p></article>
+    <article class="card step"><span class="step-no">2</span><h3>Administrator manages</h3>
+      <p>The admin reviews every complaint, updates its status and records remarks for the student.</p></article>
+    <article class="card step"><span class="step-no">3</span><h3>Everyone tracks</h3>
+      <p>Students follow their own complaints live, and summary reports show campus-wide progress.</p></article>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Three focused modules</h2>
+  <div class="grid grid-3">
+    <article class="card"><h3>Complaint Submission</h3><p>Fast, validated complaint form with category, location, description and priority.</p></article>
+    <article class="card"><h3>Tracking and Management</h3><p>Search, filter and update complaints through Pending, In Progress, Resolved and Rejected.</p></article>
+    <article class="card"><h3>Summary Reports</h3><p>Counts by status, category and priority, with downloadable text and HTML reports.</p></article>
+  </div>
+</section>
+{% endblock %}

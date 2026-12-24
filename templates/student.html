@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import filters, complaint_rows %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<section class="page-head"><div><span class="eyebrow">Student Dashboard</span>
+<h1>Hello, {{ user.name }}</h1><p class="muted">Submit a new complaint and track your existing ones.</p></div></section>
+
+<div class="grid grid-4 kpis">
+  <div class="card kpi"><span>Total</span><strong>{{ total }}</strong></div>
+  <div class="card kpi amber"><span>Pending</span><strong>{{ counts['Pending'] }}</strong></div>
+  <div class="card kpi blue"><span>In Progress</span><strong>{{ counts['In Progress'] }}</strong></div>
+  <div class="card kpi green"><span>Resolved</span><strong>{{ counts['Resolved'] }}</strong></div>
+</div>
+
+<div class="layout-2">
+  <section class="card">
+    <h2>Submit a complaint</h2>
+    <form class="form" method="post" action="{{ url_for('submit') }}">
+      <label>Title<input name="title" required maxlength="200" placeholder="e.g. Projector not working"></label>
+      <div class="form-row">
+        <label>Category<select name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></label>
+        <label>Priority<select name="priority">{% for p in priorities %}<option {% if p=='Medium' %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></label>
+      </div>
+      <label>Location<input name="location" required maxlength="200" placeholder="e.g. Block A, Room 204"></label>
+      <label>Description<textarea name="description" required rows="4" minlength="10" placeholder="Describe the problem in at least 10 characters"></textarea></label>
+      <button class="btn btn-primary btn-lg btn-block" type="submit">Submit complaint</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>My complaints</h2>
+    {{ filters(search, status, category, categories, statuses, url_for('student')) }}
+    {{ complaint_rows(complaints) }}
+  </section>
+</div>
+{% endblock %}
